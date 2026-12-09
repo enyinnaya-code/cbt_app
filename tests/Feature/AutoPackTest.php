@@ -50,6 +50,34 @@ class AutoPackTest extends TestCase
         $this->assertTrue(ContentPack::current()->tier('full')->where('exam_id', $exam->id)->exists());
     }
 
+    public function test_a_pack_whose_file_went_missing_is_written_again_by_a_rebuild(): void
+    {
+        [$exam, $subject] = $this->makeExamAndSubject();
+        $paper = $this->makePaper($exam, $subject, 2020);
+        $this->makeQuestion($paper);
+        $builder = app(\App\Services\PackBuilder::class);
+        $first = $builder->build($exam, $subject)['pack'];
+
+        $this->assertSame('unchanged', $builder->build($exam, $subject)['status'], 'nothing changed and the file is there');
+
+        Storage::disk('local')->delete($first->path);   // e.g. a database restored without its pack files
+        $result = $builder->build($exam, $subject);
+
+        $this->assertSame('built', $result['status']);
+        Storage::disk('local')->assertExists($result['pack']->path);
+        $this->actingAs($this->makeUser(2))->get('/console/packs')->assertOk()->assertDontSee('file missing');
+    }
+
+    public function test_the_packs_page_flags_a_pack_whose_file_is_missing(): void
+    {
+        [$exam, $subject] = $this->makeExamAndSubject();
+        $this->makeQuestion($this->makePaper($exam, $subject, 2020));
+        $pack = app(\App\Services\PackBuilder::class)->build($exam, $subject)['pack'];
+        Storage::disk('local')->delete($pack->path);
+
+        $this->actingAs($this->makeUser(2))->get('/console/packs')->assertOk()->assertSee('file missing');
+    }
+
     public function test_adding_editing_and_deleting_a_question_in_a_live_paper_refreshes_the_pack(): void
     {
         [$exam, $subject] = $this->makeExamAndSubject();

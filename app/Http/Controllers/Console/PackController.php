@@ -33,6 +33,7 @@ class PackController extends Controller
                 'exam_id' => $examId, 'subject_id' => $subjectId,
                 'exam' => $exams[$examId] ?? '?', 'subject' => $subjects[$subjectId] ?? '?',
                 'pack' => $pack,
+                'missing' => $pack && ! \Illuminate\Support\Facades\Storage::disk('local')->exists($pack->path),
                 // Published papers changed after the pack was built, or no pack yet.
                 'stale' => ! $pack || Paper::published()->where('exam_id', $examId)->where('subject_id', $subjectId)
                     ->where('updated_at', '>', $pack->built_at)->exists(),

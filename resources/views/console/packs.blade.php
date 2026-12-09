@@ -25,7 +25,7 @@
             <tr>
                 <td>{{ $r->exam }}</td><td>{{ $r->subject }}</td>
                 @if($r->pack)
-                    <td>v{{ $r->pack->version }} @if($r->stale)<span class="badge">out of date</span>@endif</td>
+                    <td>v{{ $r->pack->version }} @if($r->missing)<span class="badge" style="background:var(--danger-soft)">file missing: rebuild</span>@endif @if($r->stale)<span class="badge">out of date</span>@endif</td>
                     <td>{{ $r->pack->paper_count }}</td><td>{{ number_format($r->pack->question_count) }}</td>
                     <td>{{ $r->pack->size_bytes >= 1048576 ? round($r->pack->size_bytes / 1048576, 1) . ' MB' : round($r->pack->size_bytes / 1024, 1) . ' KB' }}</td>
                     <td class="small muted">{{ $r->pack->built_at->format('j M Y g:i a') }}</td>

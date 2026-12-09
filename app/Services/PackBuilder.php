@@ -132,7 +132,9 @@ class PackBuilder
 
         $contentHash = hash('sha256', $this->encode($content));
 
-        if (! $force && $current && $current->content_hash === $contentHash) {
+        // Unchanged only while the file is really there: if it went missing (a database restored without its files, a
+        // cleared storage folder) the pack is written again, otherwise students get a 404 that a rebuild would call "up to date".
+        if (! $force && $current && $current->content_hash === $contentHash && Storage::disk('local')->exists($current->path)) {
             return ['status' => 'unchanged', 'pack' => $current, 'warnings' => $this->warnings()];
         }
 
